@@ -14,9 +14,15 @@ let package = Package(
     products: [
         // The parser, pickle compiler, step matching and runner. Foundation only.
         .library(name: "Gherkin", targets: ["Gherkin"]),
+        // A folder of .feature files run as Swift Testing tests, a test case for each scenario.
+        .library(name: "GherkinTesting", targets: ["GherkinTesting"]),
     ],
     targets: [
         .target(name: "Gherkin"),
+        // Imports the toolchain's Testing, not the swift-testing package, so a test target that uses it adds no
+        // dependency to the package it tests.
+        .target(name: "GherkinTesting", dependencies: ["Gherkin"]),
         .testTarget(name: "GherkinTests", dependencies: ["Gherkin"]),
+        .testTarget(name: "GherkinTestingTests", dependencies: ["Gherkin", "GherkinTesting"]),
     ]
 )
