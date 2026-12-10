@@ -1,0 +1,109 @@
+# Builds SwiftGherkin and runs its tests on macOS and Linux, with Swift 6.1, the oldest Package.swift allows, and a
+# newer Swift, and lints it with the shared rules.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A pull request's runs share one group, so a newer push cancels the older run; every other run gets its own.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # bash --noprofile --norc -eo pipefail, so `| tee` keeps the exit status
+
+jobs:
+  macos-tests:
+    name: Tests (${{ matrix.runner }}, Xcode ${{ matrix.xcode }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Swift 6.1, the oldest Package.swift allows.
+          - runner: macos-15
+            xcode: '16.4'
+          - runner: macos-26
+            xcode: '26.6'
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Test
+        run: swift test 2>&1 | tee "$RUNNER_TEMP/test.log"
+
+      - name: Check that both test targets ran
+        run: scripts/check-test-log.sh "$RUNNER_TEMP/test.log"
+
+  linux-tests:
+    name: Tests (Linux, Swift ${{ matrix.swift }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        swift: ['6.1', '6.4']
+    container:
+      image: swift:${{ matrix.swift }}-noble
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: swift --version
+
+      - name: Test
+        run: swift test 2>&1 | tee /tmp/test.log
+
+      - name: Check that both test targets ran
+        run: scripts/check-test-log.sh /tmp/test.log
+
+  # Lints the paths in .swiftlint.yml with the shared rules it points at (`parent_config:
+  # ../SwiftLintConfig/.swiftlint.yml`), so this repo and the shared config are checked out side by side.
+  # --strict: a warning fails the job.
+  swiftlint:
+    name: SwiftLint
+    runs-on: ubuntu-latest
+    container: ghcr.io/realm/swiftlint:0.65.1
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: SwiftGherkin
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          path: SwiftGherkin
+          persist-credentials: false
+
+      - name: Check out the shared SwiftLint config
+        uses: actions/checkout@v7
+        with:
+          repository: Joseph-Cursio/SwiftLintConfig
+          path: SwiftLintConfig
+          persist-credentials: false
+
+      - name: Lint
+        run: |
+          swiftlint version
+          swiftlint lint --strict --reporter github-actions-logging
