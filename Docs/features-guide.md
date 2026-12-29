@@ -103,6 +103,25 @@ Watch for "it", "too" and "the other one", which point back to the scenario befo
 - **Reuse a phrase before you add one.** List every phrase in `STEPS.md`, with what it means to a reader.
 - **`Background`** is for setup that every scenario needs and none is about. If a scenario has to undo it, don't use it.
 
+## Run the command when the scenario is about what it prints or how it exits
+
+Most steps can call the project's code directly. That is quick, and it is enough for a rule about what the code decides. It isn't enough when the scenario is about what someone sees from outside: what a command prints, the code it exits with, the files it writes, or how it answers a wrong option. There, have the step run the built tool, as a user would:
+
+```gherkin
+Scenario: A clone makes the command exit with 2, so that a build can fail on it
+  When "swift-clone-detector --format json App1 App2" is run in a terminal
+  Then the exit code is 2
+```
+
+This one is adapted from [SwiftCloneDetector](https://github.com/Joseph-Cursio/SwiftCloneDetector/blob/main/Specs/Features/command/exit_codes.feature), where a `Background` writes the files in the two folders. A step that called the code behind the command could pass while the command itself ignored an option or exited with 0. The reader can also copy the command and try it.
+
+- **Give each scenario a new folder of its own,** run the tool there, and delete it afterwards. Don't let a step write or delete outside it.
+- **Run the tool that was built with the tests,** not one that happens to be installed. If it isn't there, fail and say so.
+- **Fail if the tool crashes,** whatever the scenario expects. A crash isn't an exit code that somebody chose.
+- **Keep these for the outside.** Each one starts a program, so it is slower. If a rule's cases differ only in what the code decides, show them by calling the code, and run the tool for one or two.
+
+This is for commands. A library's steps already use the real thing when they call its public functions. For an app, call the code behind the screen, and leave what only the screen can show to a UI test.
+
 ## Say exactly what is expected
 
 Ask of every `Then`: *what wrong result would still pass?*
@@ -262,7 +281,7 @@ An agent that has just read the code will describe the code. Ask it for:
 
 1. Read only the rules. Do they explain the feature?
 2. Read only the titles. Does each make sense alone, and say a result?
-3. For each `Then`, what wrong result would still pass?
+3. For each `Then`, what wrong result would still pass? If it is about what a command prints or how it exits, does the step run the real command?
 4. Have you seen each new scenario fail?
 5. Does each limit have both sides, and each "nothing happens" a partner?
 6. Does every result come from the docs or a decision, or have a tag?

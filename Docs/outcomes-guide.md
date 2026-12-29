@@ -63,10 +63,29 @@ Getting started is another. The people who write the docs did it long ago, so ch
 1. Go through the README and the user docs one heading at a time, and write down each thing they say a user can do or will see.
 2. For each one, search the features for a scenario that shows it. Search by what it does as well as by its name, because a scenario may use other words.
 3. If a scenario shows it, there is nothing to list. If it shows only part, list the part that is missing.
-4. If no scenario does, look at the code or try it. That tells a gap from a mismatch.
-5. Look through the open issues, and the scenarios tagged `@wip` and `@undecided`, for what the docs don't mention.
+4. If no scenario does, [try it yourself](#try-it-yourself). That tells a gap from a mismatch.
+5. If the promise depends on another service, such as GitHub or an app store, read [that service's own docs](#promises-about-other-services) too, even if a scenario seems to show it.
+6. Look through the open issues, and the scenarios tagged `@wip` and `@undecided`, for what the docs don't mention.
 
 Leave out the small ones. A page that lists every missing detail hides the gaps that matter.
+
+#### Try it yourself
+
+Do what the docs say, as a user would: run the command, open the screen, or call the function from a small program. The code shows what somebody meant to happen, and it is easy to read it and believe it.
+
+- Try it on a copy of your files or data, or on something small made for this, so that a mistake costs nothing.
+- Go past the first example in the README. Do the thing twice, change something in between that shouldn't matter, and see whether the answer stays the same.
+- Keep what you typed and what came back. They go into the issue, or into a scenario.
+
+This showed a problem in [SwiftCloneDetector](https://github.com/Joseph-Cursio/SwiftCloneDetector), which finds copied code and can keep a list of the copies a project already has. Adding a file that had nothing to do with a listed copy could make the tool [report that copy as new](https://github.com/Joseph-Cursio/SwiftCloneDetector/issues/56), and so fail the build.
+
+If you can't try it, read the code, and say on the page that it wasn't tried.
+
+#### Promises about other services
+
+"GitHub shows the results on your pull request" is a promise that your project can't keep alone. Your own code and tests show only what it sends. What happens next is in the other service's docs, so read those, and link to the part that settles it.
+
+If their docs disagree with yours, that is a sign of a mismatch, not proof of one. Try it if you can. If you can't, say where the claim comes from and that it hasn't been tried, as [SwiftCloneDetector's page](https://github.com/Joseph-Cursio/SwiftCloneDetector/blob/main/Specs/OUTCOMES.md) does for its reports to GitHub. Look again from time to time, because the other service can change and no test of yours will notice.
 
 ### How to tell them apart
 
@@ -96,6 +115,7 @@ From SwiftLint Rule Studio's page:
 - Link each gap and mismatch to the place that makes the promise.
 - Give a number only with a link to where it was measured, and say how: once or often, on real projects or made-up ones.
 - Where nothing was measured, write "Not measured." Don't leave it out.
+- Say which claims come only from reading, in your code or in another service's docs, and haven't been tried.
 - Before you write "nothing does this" or "no scenario shows this", search by what it does as well as by its name.
 - Have someone who didn't write the page, or a fresh agent, try to prove it wrong.
 
