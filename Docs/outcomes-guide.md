@@ -30,6 +30,23 @@ The project's owner decides the outcomes. A draft can come from anyone, or from 
 - It is one want. If its features fall into two groups that different people would ask for, split it. If you can't say which of two outcomes a feature belongs under, join them.
 - There are few enough to remember. The two examples have eight and nine.
 
+### Weak outcomes, and better ones
+
+| Weak | Better | What was wrong |
+|---|---|---|
+| Backup support | I don't lose work | It names a part of the app. Nobody wants a backup for its own sake. |
+| Mutation operators | I can see what my tests would let through | It is a word from inside the project. |
+| The app is reliable | My config keeps working when SwiftLint changes | It fits any project, so nothing could show that it isn't met. |
+| I can filter, sort and export violations | I can work through the violations that matter | It lists controls. The better one still holds if the controls change, and shows what else is needed. |
+
+The better ones are real, from the two example pages.
+
+### The outcomes that are easy to miss
+
+People ask for what a project does. They seldom ask for what it shouldn't do, until it does. SwiftMutator's page first had six outcomes. Asking step 3's question added three more: a run leaves my project and my Mac as it found them, I can tell whether my tests are getting better over time, and I can see what my property tests add. None of the three has a feature yet, so reading the features would never have found them.
+
+Getting started is another. The people who write the docs did it long ago, so check it as someone new would: from the README to a first useful result.
+
 ## What falls short
 
 | Word | Meaning | Where it goes |
@@ -38,6 +55,33 @@ The project's owner decides the outcomes. A draft can come from anyone, or from 
 | **Mismatch** | The docs promise it, and the project doesn't do it. A scenario tagged `@wip` often marks one. | On the page, with an issue |
 | **Not met** | The project does what its docs say, and that isn't enough for the outcome. | On the page, with an issue if you mean to change it |
 | **Open question** | Nobody has decided what it should do. A scenario tagged `@undecided` marks one. | On the page if the answer changes what the outcome promises |
+
+### How to look for gaps
+
+1. Go through the README and the user docs one heading at a time, and write down each thing they say a user can do or will see.
+2. For each one, search the features for a scenario that shows it. Search by what it does as well as by its name, because a scenario may use other words.
+3. If a scenario shows it, there is nothing to list. If it shows only part, list the part that is missing.
+4. If no scenario does, look at the code or try it. That tells a gap from a mismatch.
+5. Look through the open issues, and the scenarios tagged `@wip` and `@undecided`, for what the docs don't mention.
+
+Leave out the small ones. A page that lists every missing detail hides the gaps that matter.
+
+### How to tell them apart
+
+Ask these in order, and stop at the first "no":
+
+1. *Has someone decided what it should do?* If not, it is an open question.
+2. *Does the project do what its docs say?* If not, it is a mismatch.
+3. *Does a scenario show it?* If not, it is a gap.
+4. *Is that enough for the outcome?* If not, the outcome is not met.
+
+From SwiftLint Rule Studio's page:
+
+- **Gap:** cancelling a preview changes nothing. The reference says so, and no scenario shows it.
+- **Mismatch:** the docs promise a preview before a save, and three screens save without one. It has an issue.
+- **Not met:** someone new can't get from the README to their own project's violations, because the latest release has no app to download.
+
+### What to put on the page
 
 - **What counts as a promise:** what the README and the user docs tell a user. A design document counts only for what it says the user gets, and an old release note only if it is still true. Where two docs disagree, go by the one that users read first, and say that they disagree.
 - **Unfinished features:** if many of a feature's scenarios are tagged `@wip`, say so beside it. Otherwise the list looks better than the truth.
@@ -55,7 +99,7 @@ The project's owner decides the outcomes. A draft can come from anyone, or from 
 
 ## Issues
 
-The page needs none. Open one for a mismatch, or for something you mean to do. To work through many gaps, open one tracking issue with a checklist, not one issue for each gap. Link both ways, so the page leads to the issue and the issue to the page.
+The page needs none to be useful. Open one for a mismatch, or for something you mean to do. To work through many gaps, open one tracking issue with a checklist, not one issue for each gap. Link both ways, so the page leads to the issue and the issue to the page.
 
 ## Keeping it true
 
@@ -87,7 +131,16 @@ import Testing
 }
 ```
 
-Nothing catches the third, so filling a gap includes taking it off the page. Leave out counts such as "the 12 in operators/", which nothing checks.
+If the page is somewhere else, or the test isn't in a folder of its own inside `Specs`, change the line that sets `specs`.
+
+Nothing catches the third, so filling a gap includes taking it off the page. Look at the page again when you:
+
+- add a feature, or take the `@wip` tag off a scenario;
+- close an issue that the page links to;
+- change what the README promises;
+- make a release, if the page says what the latest one does.
+
+Leave out counts such as "the 12 in operators/", which nothing checks.
 
 ## Optional parts
 
@@ -97,11 +150,38 @@ Add these where you plan to choose work from the page:
 - **How far to trust the evidence:** who measured it, on what, and when.
 - **What to write next:** a short list in order, with the decisions that have to come first.
 
+## Working with an agent
+
+An agent can draft the page, but it will tend to describe the code it has just read. What worked when this guide was tried on a library:
+
+- **Have the outcomes drafted without the features.** Give the agent a copy of the project with the specs, tests and sources left out.
+- **Ask for more than one draft,** each from a different angle: a new user's first year, every promise in the docs, and what goes wrong.
+- **Have the features placed twice,** by agents that can't see each other's answer. Where they disagree, an outcome is probably worded badly.
+- **Have another one try to prove the list wrong,** by looking for outcomes that nobody would say, that overlap, or that are missing.
+- **Check its numbers and its issue links yourself.** Those are the parts it gets wrong while sounding sure.
+
+Then the owner reads the list of outcomes, before the page is written.
+
 ## Special cases
 
 - **Several repos make one product,** such as a server and its apps. Each still gets its own page, about its own part: what the server does for the people who run it and the apps that call it, and what each app does for its user. Where an outcome also needs another repo, say so and link to that repo's page.
 - **The project mostly serves your own other projects.** A few lines in the specs' README may be enough: who uses it, and what for.
 - **There are only a few features.** Put the same list in the specs' README, and move it to a page once it gets long.
+
+## A finished entry
+
+This one is made up, for a photo app. It uses the optional *met when*, and shows a gap, a mismatch and an open question.
+
+```markdown
+## 3. I don't lose a photo
+
+- **Features:** [deleting](Features/library/deleting.feature) and [importing](Features/library/importing.feature), though four of the nine scenarios in importing are unfinished.
+- **Mismatch:** the guide says that a deleted photo [stays in the bin for 30 days](../Docs/guide.md#the-bin), and emptying the phone's storage [removes it sooner](https://github.com/example/photos/issues/12).
+- **Gaps:**
+  - an import that is [stopped halfway](../Docs/guide.md#importing) and started again.
+- **Open question:** whether deleting an album [deletes its photos](https://github.com/example/photos/issues/15).
+- **Met when:** no photo goes without the user asking for it. Not measured.
+```
 
 ## Template
 
