@@ -102,6 +102,10 @@ A step that no definition matches fails with a definition to start from. Two tag
 - `@wip`: not expected to pass yet. Its failure is recorded as a known issue, and once it passes the test fails at the scenario's line, saying to take the tag off.
 - `@undecided`: it states what happens today, which may not be what should happen. It runs like any other, and its test case's name ends in `[@undecided]`.
 
+## Saying what the features are for
+
+Features are usually filed by how the code is arranged. [Writing an outcomes page](Docs/outcomes-guide.md) shows how to group them by what they let a user do, and how to say what is missing. It has a template, and a test that fails when the page leaves out a feature.
+
 ## How much of Gherkin it reads
 
 Features need little of Gherkin, so it reads English keywords only: `Feature` (or `Business Need` or `Ability`), `Rule`, `Background`, `Scenario` (or `Example`), `Scenario Outline` (or `Scenario Template`) with `Examples` (or `Scenarios`), the steps `Given`, `When`, `Then`, `And`, `But` and `*`, tags, comments, doc strings and tables.

@@ -1,0 +1,124 @@
+# Writing an outcomes page
+
+An outcomes page, `Specs/OUTCOMES.md`, groups a project's feature files by what they let a user do. The specs' README lists features by how the code is arranged. This page answers the other question: *what can I do with this, and what is missing?*
+
+**Each page is about its own repo.** Its outcomes, gaps and issues come from that repo's users, docs and features, and aren't copied from another page. Only the method below is common.
+
+**Describing what is already done is enough.** A page needs only four things: who the project is for, its outcomes, the features that serve each one, and what is known to be missing. The rest of this guide is optional, or is about keeping the page true.
+
+Two finished examples: [SwiftMutator](https://github.com/Joseph-Cursio/SwiftMutator/blob/main/Specs/OUTCOMES.md), a command-line tool, and [SwiftLint Rule Studio](https://github.com/Joseph-Cursio/SwiftLintRuleStudio/blob/main/SwiftLintRuleStudioCore/Specs/OUTCOMES.md), an app. Both use the optional parts too.
+
+## Steps
+
+1. **Say who it is for,** in one sentence. For a library, that is the developer who calls it. If a second, smaller group uses it too, give them a line there, not an outcome, unless you want to plan work for them.
+2. **Write the outcomes before you open the feature files.** Start from what that person wants, then read the README and the user docs for promises you left out. Working back from the features only describes the code again.
+3. **Ask once more, "what else would someone want from this?"** Look at what a user would notice only when it goes wrong.
+   - For an app or a command: what does it leave behind, can it be undone, and are things getting better over time?
+   - For a library or a testing tool: can I trust the answer, can I repeat a failure, what does it cost to run, and what does an upgrade change?
+4. **Place each feature** under the one outcome it mainly serves. If it also helps another, mention it there in words. If a feature fits nowhere, either an outcome is missing, an outcome is worded too narrowly, or the feature is about how the code works.
+5. **List what is missing** (see [What falls short](#what-falls-short)). An outcome with no features stays on the page and says "none". It is often the most useful line there.
+6. **Check every claim** against its source (see [Claims](#claims)).
+7. **Link the page** from the specs' README, and add [the test](#keeping-it-true).
+
+The project's owner decides the outcomes. A draft can come from anyone, or from an agent, but the owner agrees the list before the rest is written.
+
+## What makes a good outcome
+
+- It is what someone wants, in their words: "I don't lose work", not "Backup support".
+- It would still be true if the project were written again in another way.
+- Someone could tell whether they had got it. That is hard where the outcome is about finding mistakes, because nobody sees the ones that were missed. There, say what would count as evidence.
+- It is one want. If its features fall into two groups that different people would ask for, split it. If you can't say which of two outcomes a feature belongs under, join them.
+- There are few enough to remember. The two examples have eight and nine.
+
+## What falls short
+
+| Word | Meaning | Where it goes |
+|---|---|---|
+| **Gap** | The docs promise it, and no scenario shows it. It may work, and may have unit tests. | On the page |
+| **Mismatch** | The docs promise it, and the project doesn't do it. A scenario tagged `@wip` often marks one. | On the page, with an issue |
+| **Not met** | The project does what its docs say, and that isn't enough for the outcome. | On the page, with an issue if you mean to change it |
+| **Open question** | Nobody has decided what it should do. A scenario tagged `@undecided` marks one. | On the page if the answer changes what the outcome promises |
+
+- **What counts as a promise:** what the README and the user docs tell a user. A design document counts only for what it says the user gets, and an old release note only if it is still true. Where two docs disagree, go by the one that users read first, and say that they disagree.
+- **Unfinished features:** if many of a feature's scenarios are tagged `@wip`, say so beside it. Otherwise the list looks better than the truth.
+- **Long lists:** where an outcome has many issues, name the few that matter most to a user and link to the rest together.
+- **Wrong docs** affect every outcome and belong to none, so give them one line near the top of the page.
+- **How the gaps were found:** say it on the page. Where the docs promise little, few gaps means little, so write that: "The user docs are short, so there are probably more gaps than these."
+
+## Claims
+
+- Link each gap and mismatch to the place that makes the promise.
+- Give a number only with a link to where it was measured, and say how: once or often, on real projects or made-up ones.
+- Where nothing was measured, write "Not measured." Don't leave it out.
+- Before you write "nothing does this" or "no scenario shows this", search by what it does as well as by its name.
+- Have someone who didn't write the page, or a fresh agent, try to prove it wrong.
+
+## Issues
+
+The page needs none. Open one for a mismatch, or for something you mean to do. To work through many gaps, open one tracking issue with a checklist, not one issue for each gap. Link both ways, so the page leads to the issue and the issue to the page.
+
+## Keeping it true
+
+Three things make a page go stale: a new feature file it doesn't list, a renamed file, and a gap that has since been filled.
+
+A test can catch the first two. This one fails for a feature the page doesn't link to, itself or by its folder, and for a link to a feature or folder that isn't there:
+
+```swift
+import Foundation
+import Testing
+
+@Test func theOutcomesPageListsEveryFeature() throws {
+    // This file is in Specs/<YourSpecs>/.
+    let specs = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    let page = try String(contentsOf: specs.appendingPathComponent("OUTCOMES.md"), encoding: .utf8)
+    let links = page.components(separatedBy: "](").dropFirst()
+        .map { String($0.prefix { $0 != ")" && $0 != "#" }) }
+        .filter { $0.hasPrefix("Features/") }
+    let files = try FileManager.default.subpathsOfDirectory(atPath: specs.path)
+        .filter { $0.hasPrefix("Features/") && $0.hasSuffix(".feature") }
+    #expect(!files.isEmpty, "No features found in \(specs.path)")
+
+    for file in files {
+        #expect(links.contains { file == $0 || file.hasPrefix($0 + "/") }, "The page doesn't list \(file)")
+    }
+    for link in Set(links) {
+        #expect(files.contains { $0 == link || $0.hasPrefix(link + "/") }, "The page links to \(link), which isn't there")
+    }
+}
+```
+
+Nothing catches the third, so filling a gap includes taking it off the page. Leave out counts such as "the 12 in operators/", which nothing checks.
+
+## Optional parts
+
+Add these where you plan to choose work from the page:
+
+- **Met when:** how you would know that someone has got the outcome, and the evidence so far. Passing scenarios show that the project does what its specs say, not that the outcome is met.
+- **How far to trust the evidence:** who measured it, on what, and when.
+- **What to write next:** a short list in order, with the decisions that have to come first.
+
+## Special cases
+
+- **Several repos make one product,** such as a server and its apps. Each still gets its own page, about its own part: what the server does for the people who run it and the apps that call it, and what each app does for its user. Where an outcome also needs another repo, say so and link to that repo's page.
+- **The project mostly serves your own other projects.** A few lines in the specs' README may be enough: who uses it, and what for.
+- **There are only a few features.** Put the same list in the specs' README, and move it to a page once it gets long.
+
+## Template
+
+```markdown
+# Desired outcomes
+
+What people should be able to do with <project>, the features that serve each outcome, and what is missing. **<The one thing to know, such as which outcome has no features.>**
+
+<Project> is for <who>. Each feature is listed once, under the outcome it mainly serves. A *gap* is something the docs promise that no scenario shows. The gaps were found by <how>, on <date>.
+
+## 1. I can <what they want>
+
+- **Features:** [<name>](Features/<folder>/<name>.feature).
+- **Gaps:**
+  - [<the promise>](../<doc>.md#<heading>).
+
+## 2. <The next outcome>
+
+- **Features:** none.
+```
