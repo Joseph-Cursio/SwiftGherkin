@@ -4,7 +4,7 @@ An outcomes page, `Specs/OUTCOMES.md`, groups a project's feature files by what 
 
 **Each page is about its own repo.** Its outcomes, gaps and issues come from that repo's users, docs and features, and aren't copied from another page. Only the method below is common.
 
-**Describing what is already done is enough.** A page needs only four things: who the project is for, its outcomes, the features that serve each one, and what is known to be missing. The rest of this guide is optional, or is about keeping the page true.
+**Describing what is already done is enough.** A page needs only four things: who the project is for, its outcomes, the features that serve each one, and what is known to be missing. If you use it to choose your work, add a short list of [what to work on next](#what-to-work-on-next). The rest of this guide is optional, or is about keeping the page true.
 
 How to write the features themselves is in [Writing features](features-guide.md), which also explains how an outcome differs from an epic, a story and a scenario.
 
@@ -20,7 +20,8 @@ Two finished examples: [SwiftMutator](https://github.com/Joseph-Cursio/SwiftMuta
 4. **Place each feature** under the one outcome it mainly serves. If it also helps another, mention it there in words. If a feature fits nowhere, either an outcome is missing, an outcome is worded too narrowly, or the feature is about how the code works.
 5. **List what is missing** (see [What falls short](#what-falls-short)). An outcome with no features stays on the page and says "none". It is often the most useful line there.
 6. **Check every claim** against its source (see [Claims](#claims)).
-7. **Link the page** from the specs' README, and add [the test](#keeping-it-true).
+7. **Say what to work on next,** if the page is meant to help someone choose (see [What to work on next](#what-to-work-on-next)).
+8. **Link the page** from the specs' README, and add [the test](#keeping-it-true).
 
 The project's owner decides the outcomes. A draft can come from anyone, or from an agent, but the owner agrees the list before the rest is written.
 
@@ -110,6 +111,45 @@ From SwiftLint Rule Studio's page:
 - **Wrong docs** affect every outcome and belong to none, so give them one line near the top of the page.
 - **How the gaps were found:** say it on the page. Where the docs promise little, few gaps means little, so write that: "The user docs are short, so there are probably more gaps than these."
 
+## What to work on next
+
+What falls short is spread over all the outcomes, so a reader would have to compare it all to choose. This section does that for them. It goes near the top, before the first outcome, and names the three to five things that matter most, in order.
+
+Put them in this order:
+
+1. **It does harm, or says something false.** A user loses work, or trusts a wrong answer, and may not notice.
+2. **It stops people.** They can't get started, or can't use the project at all for something it says it does.
+3. **It is a promise that nobody has checked.** Start with the one that would hurt most if it weren't true.
+4. **It is missing.** The project works as it says, and that isn't enough.
+
+Within a group, put first what hurts more people, or hurts them more often. A rare problem can go below one from the next group if few people will ever meet it. Say so when it does.
+
+For each one, give:
+
+- **what goes wrong and for whom,** in a sentence that someone who has never seen the code can follow;
+- **the kind of work:** a fix, a decision, a feature to write, or a change to the docs;
+- **the size,** if you can judge it: *small* for one place in the code or the docs, *medium* for several, *large* for a change to how the project works. Say what the judgement rests on, or leave it out. Don't give days or hours;
+- **the decision that comes first,** if there is one, as a question the owner can answer;
+- **the links:** its outcome, and its issue.
+
+```markdown
+## What to work on next
+
+The most serious first, as judged from this page on 29 December 2026. The order is a suggestion.
+
+1. **Photos can go from the bin early.** Someone who empties the phone's storage loses photos that the guide says are kept for 30 days. *Fix, small: one check before the bin is emptied.* [Issue 12](https://github.com/example/photos/issues/12), outcome 3.
+2. **Deleting an album may delete its photos.** *Decision first:* should it? Today it does, and nothing warns you. [Issue 15](https://github.com/example/photos/issues/15), outcome 3.
+3. **Nobody has checked an import that is stopped halfway.** The guide says it can be started again. *Feature to write.* Outcome 3.
+```
+
+- **Take everything on it from the page.** If something belongs here and isn't under an outcome yet, add it there first.
+- **Five is the most.** If everything is urgent, the list doesn't help.
+- **If nothing does harm or stops anyone, say so.** That is worth knowing, and the list can start with the next group.
+- **The order is the owner's.** The page doesn't know about a release that is due, or what someone feels like doing.
+- **Give the date.** This part goes stale before any other, because its items are the first to be fixed. When you finish one, take it off, and ask what is most serious now.
+
+A page can also have a longer list of which features to write, and in what order, near the end. Link to it from here.
+
 ## Claims
 
 - Link each gap and mismatch to the place that makes the promise.
@@ -161,9 +201,17 @@ If the page is somewhere else, or the test isn't in a folder of its own inside `
 Nothing catches the third, so filling a gap includes taking it off the page. Look at the page again when you:
 
 - add a feature, or take the `@wip` tag off a scenario;
-- close an issue that the page links to;
+- close an issue that the page links to, above all one under *what to work on next*;
 - change what the README promises;
 - make a release, if the page says what the latest one does.
+
+This lists the closed issues that the page still links to. It needs [GitHub's command-line tool](https://cli.github.com). Some may be there on purpose, as evidence or history:
+
+```bash
+grep -ohE 'https://github\.com/[^/ ]+/[^/ ]+/issues/[0-9]+' Specs/OUTCOMES.md | sort -u | while read -r url; do
+  gh issue view "$url" --json state,title,url --jq 'select(.state == "CLOSED") | "\(.url)  \(.title)"' < /dev/null
+done
+```
 
 Leave out counts such as "the 12 in operators/", which nothing checks.
 
@@ -173,7 +221,7 @@ Add these where you plan to choose work from the page:
 
 - **Met when:** how you would know that someone has got the outcome, and the evidence so far. Passing scenarios show that the project does what its specs say, not that the outcome is met.
 - **How far to trust the evidence:** who measured it, on what, and when.
-- **What to write next:** a short list in order, with the decisions that have to come first.
+- **What to write next:** which features to write, in order, with the decisions that have to come first. It goes near the end. [What to work on next](#what-to-work-on-next), near the top, covers work of any kind.
 
 ## Working with an agent
 
@@ -216,6 +264,12 @@ This one is made up, for a photo app. It uses the optional *met when*, and shows
 What people should be able to do with <project>, the features that serve each outcome, and what is missing. **<The one thing to know, such as which outcome has no features.>**
 
 <Project> is for <who>. Each feature is listed once, under the outcome it mainly serves. A *gap* is something the docs promise that no scenario shows. The gaps were found by <how>, on <date>.
+
+## What to work on next
+
+The most serious first, as judged from this page on <date>. The order is a suggestion.
+
+1. **<What goes wrong.>** <Who it hurts, and how.> *<Fix, decision, feature or docs>, <size and why>.* [Issue <n>](<link>), outcome <n>.
 
 ## 1. I can <what they want>
 
