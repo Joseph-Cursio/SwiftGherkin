@@ -102,6 +102,10 @@ A step that no definition matches fails with a definition to start from. Two tag
 - `@wip`: not expected to pass yet. Its failure is recorded as a known issue, and once it passes the test fails at the scenario's line, saying to take the tag off.
 - `@undecided`: it states what happens today, which may not be what should happen. It runs like any other, and its test case's name ends in `[@undecided]`.
 
+## Writing features
+
+[Writing features](Docs/features-guide.md) covers what deserves a scenario, how to word it, where its expected result should come from, and how to make sure it can fail. It also says which parts are standard Gherkin and which are conventions of these projects.
+
 ## Saying what the features are for
 
 Features are usually filed by how the code is arranged. [Writing an outcomes page](Docs/outcomes-guide.md) shows how to group them by what they let a user do, and how to say what is missing. It has a template, and a test that fails when the page leaves out a feature.
