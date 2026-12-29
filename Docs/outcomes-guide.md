@@ -6,6 +6,8 @@ An outcomes page, `Specs/OUTCOMES.md`, groups a project's feature files by what 
 
 **Describing what is already done is enough.** A page needs only four things: who the project is for, its outcomes, the features that serve each one, and what is known to be missing. The rest of this guide is optional, or is about keeping the page true.
 
+How to write the features themselves is in [Writing features](features-guide.md), which also explains how an outcome differs from an epic, a story and a scenario.
+
 Two finished examples: [SwiftMutator](https://github.com/Joseph-Cursio/SwiftMutator/blob/main/Specs/OUTCOMES.md), a command-line tool, and [SwiftLint Rule Studio](https://github.com/Joseph-Cursio/SwiftLintRuleStudio/blob/main/SwiftLintRuleStudioCore/Specs/OUTCOMES.md), an app. Both use the optional parts too.
 
 ## Steps
