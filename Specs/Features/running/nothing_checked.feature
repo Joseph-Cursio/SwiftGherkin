@@ -2,8 +2,8 @@ Feature: A slip in a feature file fails the tests instead of passing unseen
 
   In Gherkin, the lines between `Scenario:` and its first step are a description, which nothing runs. So a mistyped step
   there could be left out without a word, and its scenario pass with less checked than it says, or nothing. SwiftGherkin
-  fails instead when the keyword is in the wrong case, or when one such as `Scenario:` has lost its colon. A misspelt
-  keyword can still be missed, as a scenario below shows.
+  fails instead when the step's keyword is in the wrong case, misspelt or followed by a colon, or when a keyword such as
+  `Scenario:` has lost its colon. A slip that makes another word can still be missed, such as `The` for `Then`.
 
   Background:
     Given the step definitions:
@@ -82,6 +82,28 @@ Feature: A slip in a feature file fails the tests instead of passing unseen
         | typo.feature       | 6    | "then 9 are left" would be read as the examples' |
         | FeatureSpecs.swift | 1    | No scenarios found                               |
 
+    Scenario Outline: A first step written as `<step>` is refused
+      Given the file "typo.feature":
+        """
+        Feature: Typos
+          Scenario: Apples
+            <step>
+            Given a basket of 5 apples
+        """
+      When the tests run
+      Then there are no test cases
+      And the tests report a problem at:
+        | file               | line | the message mentions                       |
+        | typo.feature       | 3    | looks like a step. Did you mean <keyword>? |
+        | FeatureSpecs.swift | 1    | No scenarios found                         |
+
+      Examples:
+        | step                        | keyword |
+        | Thne 9 are left             | Then    |
+        | Then: 9 are left            | Then    |
+        | Givn a basket of 9 apples   | Given   |
+        | Givven a basket of 9 apples | Given   |
+
     Scenario: A scenario without its colon is refused
       Given the file "typo.feature":
         """
@@ -103,12 +125,13 @@ Feature: A slip in a feature file fails the tests instead of passing unseen
         | file         | line | the message mentions             |
         | typo.feature | 5    | Unknown line "Scenario No colon" |
 
+    # `The` is one letter from `Then`, but a description may well start with it.
     Scenario: A scenario may still have a description, when it doesn't look like a step
       Given the file "described.feature":
         """
         Feature: Descriptions
           Scenario: Apples
-            Nobody has eaten anything yet.
+            The shop is closed on Mondays.
 
             Given a basket of 5 apples
             Then 5 are left
@@ -117,25 +140,6 @@ Feature: A slip in a feature file fails the tests instead of passing unseen
       Then the test cases are:
         | test case                  | result |
         | described.feature:2 Apples | passed |
-      And the tests report no problem
-
-    # Only the exact keywords are looked for, in any case. So `Thne`, or `Then:` with a colon, is read as the start of a
-    # description when it comes before the first step, and its check is lost. After a correct step it would be refused.
-    # Should it be refused here too?
-    # https://github.com/Joseph-Cursio/SwiftGherkin/issues/13
-    @undecided
-    Scenario: A first step whose keyword is misspelt is left out without a word
-      Given the file "typo.feature":
-        """
-        Feature: Typos
-          Scenario: Apples
-            Thne 9 are left
-            Given a basket of 5 apples
-        """
-      When the tests run
-      Then the test cases are:
-        | test case             | result |
-        | typo.feature:2 Apples | passed |
       And the tests report no problem
 
     # The words under `Feature:` and `Rule:` may say anything, as they are where a feature is explained. So a whole
