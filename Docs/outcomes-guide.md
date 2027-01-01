@@ -8,7 +8,7 @@ An outcomes page, `Specs/OUTCOMES.md`, groups a project's feature files by what 
 
 How to write the features themselves is in [Writing features](features-guide.md), which also explains how an outcome differs from an epic, a story and a scenario.
 
-Two finished examples: [SwiftMutator](https://github.com/Joseph-Cursio/SwiftMutator/blob/main/Specs/OUTCOMES.md), a command-line tool, and [SwiftLint Rule Studio](https://github.com/Joseph-Cursio/SwiftLintRuleStudio/blob/main/SwiftLintRuleStudioCore/Specs/OUTCOMES.md), an app. Both use the optional parts too.
+Three finished examples: [SwiftMutator](https://github.com/Joseph-Cursio/SwiftMutator/blob/main/Specs/OUTCOMES.md), a command-line tool, [SwiftLint Rule Studio](https://github.com/Joseph-Cursio/SwiftLintRuleStudio/blob/main/SwiftLintRuleStudioCore/Specs/OUTCOMES.md), an app, and [SwiftGherkin](../Specs/OUTCOMES.md) itself, a library with a shorter page. The first two use the optional parts too.
 
 ## Steps
 
@@ -31,7 +31,7 @@ The project's owner decides the outcomes. A draft can come from anyone, or from 
 - It would still be true if the project were written again in another way.
 - Someone could tell whether they had got it. That is hard where the outcome is about finding mistakes, because nobody sees the ones that were missed. There, say what would count as evidence.
 - It is one want. If its features fall into two groups that different people would ask for, split it. If you can't say which of two outcomes a feature belongs under, join them.
-- There are few enough to remember. The two examples have eight and nine.
+- There are few enough to remember. The three examples have eight or nine.
 
 ### Weak outcomes, and better ones
 
@@ -42,7 +42,7 @@ The project's owner decides the outcomes. A draft can come from anyone, or from 
 | The app is reliable | My config keeps working when SwiftLint changes | It fits any project, so nothing could show that it isn't met. |
 | I can filter, sort and export violations | I can work through the violations that matter | It lists controls. The better one still holds if the controls change, and shows what else is needed. |
 
-The better ones are real, from the two example pages.
+The better ones are real, from the first two example pages.
 
 ### The outcomes that are easy to miss
 
@@ -196,7 +196,7 @@ struct OutcomesPageTests {
 }
 ```
 
-If the page is somewhere else, or the test isn't in a folder of its own inside `Specs`, change the line that sets `specs`.
+If the page is somewhere else, or the test isn't in a folder of its own inside `Specs`, change the line that sets `specs`. The test doesn't notice a feature that is listed under two outcomes, so look for that yourself.
 
 Nothing catches the third, so filling a gap includes taking it off the page. Look at the page again when you:
 

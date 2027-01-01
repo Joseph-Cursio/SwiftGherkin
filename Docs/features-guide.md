@@ -4,7 +4,7 @@ A feature says what a project does, as examples that run as tests. This guide co
 
 **The short version.** Write the rule first, as a sentence that could be false. Give each scenario a title that states its result. Take the expected result from the docs or a decision, not from what the code happens to do. Make sure that every "nothing happens" could have failed.
 
-It goes with [Writing an outcomes page](outcomes-guide.md). That guide says why a feature matters to a user, and this one says how to write it. How to run features is in the [README](../README.md). It is drawn from the features of 17 repos that use the same conventions, and its examples are taken or adapted from them.
+It goes with [Writing an outcomes page](outcomes-guide.md). That guide says why a feature matters to a user, and this one says how to write it. How to run features is in the [README](../README.md). It is drawn from the features of 17 repos that use the same conventions, and its examples are taken or adapted from them. For a small set to read in full, see [SwiftGherkin's own features](../Specs/README.md).
 
 ## What is standard, and what is ours
 
@@ -100,7 +100,7 @@ Watch for "it", "too" and "the other one", which point back to the scenario befo
 - **One action to a scenario.** A second `When` is right in two cases: the same input with one option changed, or a story over time, such as "fails, then works again". Otherwise split it, because nothing after the first failure is checked.
 - **Use the reader's words:** the screen, the button, the file, the command. For a library, its public names are the reader's words. "When the file is opened" is better than "when it is parsed".
 - **Keep the input small,** and make sure that it could happen. Give different things different names, so that a missing one can be told from the rest.
-- **Reuse a phrase before you add one.** List every phrase in `STEPS.md`, with what it means to a reader.
+- **Reuse a phrase before you add one.** List every phrase in `STEPS.md`, with what it means to a reader. A test can compare the list with the definitions, as [this one](../Specs/GherkinSpecs/StepsDocumentTests.swift) does.
 - **`Background`** is for setup that every scenario needs and none is about. If a scenario has to undo it, don't use it.
 
 ## Run the command when the scenario is about what it prints or how it exits
@@ -218,8 +218,15 @@ struct OpenScenarioTests {
             let text = try String(contentsOf: features.appendingPathComponent(file), encoding: .utf8)
             // The tags and comments since the last line that is neither.
             var above: [String] = []
+            // What closes the doc string being read. A tag inside one belongs to the example, not to this file.
+            var docStringEnd: String?
             for (index, rawLine) in text.components(separatedBy: "\n").enumerated() {
                 let line = rawLine.trimmingCharacters(in: .whitespaces)
+                if let end = docStringEnd {
+                    docStringEnd = line == end ? nil : end
+                    continue
+                }
+                docStringEnd = ["\"\"\"", "```"].first { line.hasPrefix($0) }
                 guard line.hasPrefix("#") || line.hasPrefix("@") else {
                     above = []
                     continue
@@ -235,7 +242,7 @@ struct OpenScenarioTests {
 }
 ```
 
-It expects to be in `Specs/<YourSpecs>/`, beside `Specs/Features`.
+It expects to be in `Specs/<YourSpecs>/`, beside `Specs/Features`. It passes over the text under a step, as that may be a feature file of its own, with tags that are part of the example. The `grep` above lists those tags too.
 
 ## Outlines
 
