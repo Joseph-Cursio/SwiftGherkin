@@ -24,5 +24,7 @@ let package = Package(
         .target(name: "GherkinTesting", dependencies: ["Gherkin"]),
         .testTarget(name: "GherkinTests", dependencies: ["Gherkin"]),
         .testTarget(name: "GherkinTestingTests", dependencies: ["Gherkin", "GherkinTesting"]),
+        // Specs/Features, run by the package itself.
+        .testTarget(name: "GherkinSpecs", dependencies: ["Gherkin", "GherkinTesting"], path: "Specs/GherkinSpecs"),
     ]
 )

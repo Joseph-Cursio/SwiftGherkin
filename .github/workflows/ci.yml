@@ -50,7 +50,7 @@ jobs:
       - name: Test
         run: swift test 2>&1 | tee "$RUNNER_TEMP/test.log"
 
-      - name: Check that both test targets ran
+      - name: Check that every test target ran
         run: scripts/check-test-log.sh "$RUNNER_TEMP/test.log"
 
   linux-tests:
@@ -75,7 +75,7 @@ jobs:
       - name: Test
         run: swift test 2>&1 | tee /tmp/test.log
 
-      - name: Check that both test targets ran
+      - name: Check that every test target ran
         run: scripts/check-test-log.sh /tmp/test.log
 
   # Lints the paths in .swiftlint.yml with the shared rules it points at (`parent_config:

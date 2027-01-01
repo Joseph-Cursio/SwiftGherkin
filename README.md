@@ -122,11 +122,17 @@ It is stricter than Cucumber wherever a slip would let a scenario pass having ch
 - an outline needs at least one example row;
 - a line under a Scenario, Background or Examples that looks like a step or keyword written wrongly (`then` in lower case, `Scenario` without its colon) is a parse error, not description.
 
+## Its own features
+
+SwiftGherkin describes itself in the same way. [Specs](Specs/README.md) has its features, the steps they use and the tests that run them, which you can read as an example. [Desired outcomes](Specs/OUTCOMES.md) says what you should be able to do with it, and what is missing.
+
 ## Development
 
 ```
 swift test
 ```
+
+That runs the unit tests in `Tests` and the features in `Specs`.
 
 It needs Swift 6.1 or later. CI runs the tests on macOS and Linux, with Swift 6.1 and a newer Swift, and SwiftLint with the shared rules in [SwiftLintConfig](https://github.com/Joseph-Cursio/SwiftLintConfig), which `.swiftlint.yml` expects checked out beside this repo.
 
