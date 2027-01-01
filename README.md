@@ -120,7 +120,7 @@ It is stricter than Cucumber wherever a slip would let a scenario pass having ch
 
 - a scenario with no steps fails;
 - an outline needs at least one example row;
-- a line under a Scenario, Background or Examples that looks like a step or keyword written wrongly (`then` in lower case, `Scenario` without its colon) is a parse error, not description.
+- a line under a Scenario, Background or Examples that looks like a step or keyword written wrongly (`then` in lower case, `Then:` with a colon, `Thne`, `Scenario` without its colon) is a parse error, not description. Given, When and Then are recognised with one letter missing, added or wrong, or two neighbouring letters swapped, unless that makes another word that a description may start with, such as `The`.
 
 ## Its own features
 

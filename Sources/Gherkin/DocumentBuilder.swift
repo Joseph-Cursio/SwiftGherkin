@@ -241,10 +241,11 @@ struct DocumentBuilder {
         case .scenario: element = "scenario's"
         case .examples: element = "examples'"
         }
-        if Self.looksLikeStep(text) {
+        if let keyword = Self.stepKeyword(mistypedIn: text) {
             throw failure(
-                "\"\(text)\" would be read as the \(element) description, but it looks like a step. A step starts "
-                    + "with Given, When, Then, And, But or *, capitalised as here and followed by a space."
+                "\"\(text)\" would be read as the \(element) description, but it looks like a step. Did you mean "
+                    + "\(keyword)? A step starts with Given, When, Then, And, But or *, spelt and capitalised as here "
+                    + "and followed by a space, not a colon. Start a description with another word."
             )
         }
         if let keyword = Self.headerKeyword(mistypedIn: text) {
@@ -255,10 +256,15 @@ struct DocumentBuilder {
         }
     }
 
-    /// Whether `text` starts with a step's keyword in any case, or with a `*` that has no space after it.
-    static func looksLikeStep(_ text: String) -> Bool {
-        let firstWord = text.prefix { !$0.isWhitespace }.lowercased()
-        return text.hasPrefix("*") || Keywords.steps.contains { $0.keyword.lowercased().trimmed == firstWord }
+    /// The step keyword `text` starts with, in any case, misspelt or with a colon after it, or nil. A `*` counts when
+    /// it has no space after it.
+    static func stepKeyword(mistypedIn text: String) -> String? {
+        if text.hasPrefix("*") {
+            return "*"
+        }
+        let firstWord = text.prefix { !$0.isWhitespace && $0 != ":" }.lowercased()
+        let keywords = Keywords.steps.map(\.keyword.trimmed)
+        return keywords.first { $0.lowercased() == firstWord } ?? Keywords.stepKeyword(misspeltAs: firstWord)
     }
 
     /// The header keyword `text` starts with, in any case and without the colon that would make it one, or nil.

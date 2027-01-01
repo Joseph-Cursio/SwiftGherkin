@@ -237,7 +237,17 @@ struct ParserTests {
     /// Only a scenario's, background's or examples' description is checked for mistyped keywords.
     @Test
     func aFeaturesDescriptionMayStartWithAWordThatIsAKeyword() throws {
-        let feature = try feature("Feature: F\n  given prose, and scenario text\n  Scenario: S\n    Given a\n")
-        #expect(feature.description == "given prose, and scenario text")
+        let feature = try feature("Feature: F\n  given prose, and scenario text\n  Thne: a\n  Scenario: S\n")
+        #expect(feature.description == "given prose, and scenario text\nThne: a")
+    }
+
+    @Test
+    func aRulesDescriptionMayStartWithAWordThatIsAKeyword() throws {
+        let source = "Feature: F\n  Rule: R\n    given prose\n    Thne: a\n    Scenario: S\n      Given a\n"
+        guard case let .rule(rule)? = try feature(source).children.first else {
+            Issue.record("No rule in \(source)")
+            return
+        }
+        #expect(rule.description == "given prose\nThne: a")
     }
 }
